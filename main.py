@@ -5,7 +5,10 @@ import discord
 
 TOKENS_FILE = Path(__file__).resolve().parent / "tokens.txt"
 TARGET_GUILD_ID = 1075480726151110656
-KHOOBSURAT_USER_ID = 1481751768449814579
+KHOOBSURAT_USER_ID = {
+    1481751768449814579,
+    1553632355590086660,
+}
 MAX_RUNTIME_SECONDS = 5 * 3600 + 50 * 60
 
 online_workers: set[int] = set()
@@ -74,16 +77,16 @@ class KhoobsuratMirrorClient(discord.Client):
         self.role = f"WORKER-{worker_index}"
 
     async def on_ready(self):
-        if self.user and self.user.id != KHOOBSURAT_USER_ID:
+        if self.user and self.user.id not in KHOOBSURAT_USER_ID:
             online_workers.add(self.worker_index)
         log(f"[+] [{self.role}] (Line {self.line_number}) Online as {self.user} ({self.user.id})")
 
     async def on_raw_reaction_add(self, payload: discord.RawReactionActionEvent):
         if payload.guild_id != TARGET_GUILD_ID:
             return
-        if payload.user_id != KHOOBSURAT_USER_ID:
+        if payload.user_id not in KHOOBSURAT_USER_ID:
             return
-        if self.user and self.user.id == KHOOBSURAT_USER_ID:
+        if self.user and self.user.id in KHOOBSURAT_USER_ID:
             return
 
         ekey = emoji_dedup_key(payload.emoji)
@@ -175,4 +178,3 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-      
